@@ -1,0 +1,42 @@
+{
+  "name": "@magoz/worktree",
+  "version": "0.1.0",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/magoz/worktree.git",
+    "directory": "packages/cli"
+  },
+  "files": [
+    "dist",
+    "src/commands.js",
+    "src/commands.d.ts"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "test": "bun test ./test",
+    "build": "bun build src/main.ts src/manage-main.ts --target=bun --packages external --outdir dist && chmod +x dist/main.js dist/manage-main.js"
+  },
+  "dependencies": {
+    "@effect/cli": "^0.77.0",
+    "@effect/platform": "^0.97.1",
+    "@effect/platform-node": "0.108.1",
+    "effect": "^3.22.1",
+    "@magoz/provision": "0.12.0"
+  },
+  "description": "Create and manage provisioned Herdr worktrees; Pi default, OpenCode opt-in.",
+  "bin": {
+    "worktree": "dist/main.js",
+    "worktree-manage": "dist/manage-main.js"
+  },
+  "exports": {
+    "./commands": {
+      "types": "./src/commands.d.ts",
+      "default": "./src/commands.js"
+    }
+  },
+  "engines": {
+    "bun": ">=1.3.9",
+    "node": ">=24"
+  }
+}

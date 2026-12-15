@@ -1,0 +1,23 @@
+{
+  "name": "worktree-monorepo",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.2",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "bump": "bun scripts/release.ts bump",
+    "typecheck": "tsc --strict --target esnext --module preserve --types bun --skipLibCheck --noEmit scripts/*.ts && bun run --workspaces typecheck",
+    "test": "bun run --workspaces test",
+    "build": "bun run --workspaces build",
+    "verify": "bun run typecheck && bun run test && bun run build && bun run smoke",
+    "smoke": "bun scripts/smoke.ts",
+    "integration": "bun run build && bun scripts/smoke.ts --integration"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3",
+    "@types/node": "24.19.1",
+    "@types/bun": "1.4.2"
+  }
+}
