@@ -1,34 +1,21 @@
 {
   "name": "@magoz/worktree-opencode",
-  "version": "0.1.1",
   "type": "module",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/magoz/worktree.git",
-    "directory": "packages/opencode"
-  },
-  "files": [
-    "dist"
-  ],
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
     "test": "node --test dotfiles-tools/test/*.test.ts worktrees/test/*.test.ts shared/*.test.* && bun test worktree-manager/tui.test.js",
     "build": "bun build server.ts tui.js --target=node --packages external --outdir dist"
   },
   "dependencies": {
-    "@magoz/worktree": "0.1.1",
+    "@magoz/worktree": "workspace:*",
     "@opencode/schema": "2.5.1",
     "effect": "4.1.0"
   },
   "description": "Provisioned OpenCode worktrees, task handoff and management",
-  "exports": {
-    ".": "./dist/server.js",
-    "./server": "./dist/server.js",
-    "./tui": "./dist/tui.js"
-  },
   "devDependencies": {
     "@opencode/plugin": "2.5.1",
     "@standard-schema/spec": "1.1.0",
     "@opencode/client": "2.5.1"
-  }
+  },
+  "private": true
 }

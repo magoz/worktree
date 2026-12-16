@@ -41,7 +41,7 @@ export const retryProvisioning = (repo: string, ttl: string) =>
 /** Reject names git would refuse or rewrite (e.g. `@{-1}`), before fetching anything. */
 const validateBranchName = (repo: string, branch: string) =>
   gitOutput(repo, ["check-ref-format", "--branch", branch]).pipe(
-    Effect.catchAll(() => Effect.succeed("")),
+    Effect.catch(() => Effect.succeed("")),
     Effect.flatMap((normalized) => normalized === branch
       ? Effect.void
       : Effect.fail(new WorktreeError({ message: `invalid branch name: ${JSON.stringify(branch)}` })))

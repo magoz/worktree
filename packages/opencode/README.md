@@ -1,6 +1,6 @@
-# @magoz/worktree-opencode
+# OpenCode integration
 
-Add `"@magoz/worktree-opencode"` to `plugins` in `opencode.jsonc`. One entry loads
+Add `"@magoz/worktree"` to `plugins` in `opencode.jsonc`. One entry loads
 the server and terminal components. Requires Bun, Node 24+, Git and OpenCode 2.5.1.
 
 - [Native creation and retirement](worktrees) — preserves the `dotfiles` strategy ID and existing ownership markers.

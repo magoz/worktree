@@ -6,10 +6,10 @@ import { isAbsolute, join, resolve, sep } from "node:path"
 import { readMarker } from "./marker"
 
 // Deliberately independent of the Pi-only dashboard inventory. Never inspect env files.
-const Text = Schema.String.pipe(Schema.filter((s) => s.length > 0 && s.length < 4096 && !/[\x00-\x1f\x7f]/.test(s) && !s.includes("://")))
-const ID = Text.pipe(Schema.filter((s) => /^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(s)))
-const Path = Text.pipe(Schema.filter(isAbsolute))
-const LeaseName = Text.pipe(Schema.filter((s) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(s)))
+const Text = Schema.String.check(Schema.makeFilter((s) => s.length > 0 && s.length < 4096 && !/[\x00-\x1f\x7f]/.test(s) && !s.includes("://")))
+const ID = Text.check(Schema.makeFilter((s) => /^[A-Za-z0-9][A-Za-z0-9._:-]*$/.test(s)))
+const Path = Text.check(Schema.makeFilter(isAbsolute))
+const LeaseName = Text.check(Schema.makeFilter((s) => /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(s)))
 const Worktrees = Schema.Struct({ result: Schema.Struct({
   type: Schema.Literal("worktree_list"),
   source: Schema.Struct({ repo_root: Path, source_checkout_path: Path }),
@@ -51,27 +51,27 @@ const HerdrAgents = Schema.Struct({ result: Schema.Struct({
   agents: Schema.Array(Schema.Struct({ pane_id: Schema.String, workspace_id: Schema.String, cwd: Location, foreground_cwd: Location }))
 }) })
 const Leases = Schema.Array(Schema.Struct({ worktree: Path, leaseName: LeaseName, branchId: ID }))
-const LeaseStatus = Schema.Struct({ status: Schema.Literal("live", "missing", "none"),
+const LeaseStatus = Schema.Struct({ status: Schema.Literals(["live", "missing", "none"]),
   lease: LeaseName, worktree: Path, branch_id: Schema.optional(ID), releasable: Schema.optional(Schema.Boolean) })
-const Released = Schema.Struct({ status: Schema.Literal("released", "already-gone"), lease: LeaseName, branch_id: ID })
+const Released = Schema.Struct({ status: Schema.Literals(["released", "already-gone"]), lease: LeaseName, branch_id: ID })
 const Renewed = Schema.Struct({ status: Schema.Literal("renewed"), lease: LeaseName, expires_at: Text })
 const Contract = Schema.Struct({ commands: Schema.Array(Schema.String) })
 // `provision retire --json`: only what this caller reports. Free-text fields (`error`, Docker's
 // `reason`) are never read, so they can never reach output or receipts.
-const RetireReason = Schema.String.pipe(Schema.filter((s) => /^[a-z][a-z-]{0,63}$/.test(s)))
-const ProvisionRetire = Schema.Union(
+const RetireReason = Schema.String.check(Schema.makeFilter((s) => /^[a-z][a-z-]{0,63}$/.test(s)))
+const ProvisionRetire = Schema.Union([
   Schema.Struct({ status: Schema.Literal("retired"), checkout: Path,
-    docker: Schema.Struct({ status: Schema.Literal("checked", "unchecked"), containers: Schema.Array(Schema.Struct({ name: Text })), volumes: Schema.Array(Text) }),
-    leases: Schema.Struct({ status: Schema.Literal("checked"), released: Schema.Array(Schema.Struct({ lease: LeaseName, status: Schema.Literal("released", "already-gone") })) }) }),
+    docker: Schema.Struct({ status: Schema.Literals(["checked", "unchecked"]), containers: Schema.Array(Schema.Struct({ name: Text })), volumes: Schema.Array(Text) }),
+    leases: Schema.Struct({ status: Schema.Literal("checked"), released: Schema.Array(Schema.Struct({ lease: LeaseName, status: Schema.Literals(["released", "already-gone"]) })) }) }),
   Schema.Struct({ status: Schema.Literal("failed"), reason: RetireReason })
-)
+])
 
 export interface CommandResult { readonly code: number | null; readonly stdout: string }
 export type ManagerRunner = (command: string, args: ReadonlyArray<string>, signal?: AbortSignal) => Promise<CommandResult>
 export class ManagerError extends Error {}
 function refuse(message: string): never { throw new ManagerError(message) }
-function decode<A, I>(schema: Schema.Schema<A, I>, output: string): A {
-  try { return Schema.decodeUnknownSync(Schema.parseJson(schema))(output) }
+function decode<A, I>(schema: Schema.Codec<A, I>, output: string): A {
+  try { return Schema.decodeUnknownSync(Schema.fromJsonString(schema))(output) }
   catch { return refuse("Invalid authoritative response; no automatic retry") }
 }
 async function canonical(path: string): Promise<string> {
@@ -152,7 +152,7 @@ export class WorktreeManager {
     if (result.stdout.length > 1024 * 1024) refuse("Authoritative response exceeded limit")
     return result
   }
-  private async json<A, I>(schema: Schema.Schema<A, I>, command: string, args: ReadonlyArray<string>, signal?: AbortSignal) {
+  private async json<A, I>(schema: Schema.Codec<A, I>, command: string, args: ReadonlyArray<string>, signal?: AbortSignal) {
     return decode(schema, (await this.command(command, args, signal)).stdout)
   }
 
@@ -268,7 +268,7 @@ export class WorktreeManager {
    * Read-only list queries; an unreachable server or unknown output fails closed.
    */
   private async unusedByHerdr(source: string, path: string, signal?: AbortSignal) {
-    const ask = async <A, I>(schema: Schema.Schema<A, I>, args: ReadonlyArray<string>) => {
+    const ask = async <A, I>(schema: Schema.Codec<A, I>, args: ReadonlyArray<string>) => {
       try { return await this.json(schema, "herdr", args, signal) }
       catch { signal?.throwIfAborted(); return refuse("Herdr unavailable or answered unexpectedly; cannot prove no Herdr workspace or agent uses this checkout") }
     }

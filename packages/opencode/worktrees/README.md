@@ -1,6 +1,6 @@
 # worktrees — OpenCode worktree strategy `dotfiles`
 
-Server strategy in `@magoz/worktree-opencode`. Registers worktree strategy `dotfiles` through
+Server strategy in `@magoz/worktree`. Registers worktree strategy `dotfiles` through
 `ctx.worktree.transform((editor) => editor.add(...))`; an added strategy becomes the
 selected default. Every OpenCode-native worktree then gets the same checkout as Pi's
 `/worktree` — fresh origin base, sibling path, provisioning — without Herdr or an

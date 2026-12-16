@@ -23,7 +23,7 @@ test("interrupting a command terminates its descendant process group", async () 
     const fiber = await Effect.runPromise(
       Effect.gen(function* () {
         const service = yield* Process
-        return yield* Effect.forkDaemon(
+        return yield* Effect.forkDetach(
           service.capture("sh", [
             "-c",
             `sleep 30 & child=$!; printf '%s' "$child" > ${JSON.stringify(pidFile)}; wait`
@@ -67,7 +67,7 @@ for (const mode of ["capture", "inherit"] satisfies ReadonlyArray<"capture" | "i
       await Bun.write(script, `process.on('SIGTERM', () => {}); require('fs').writeFileSync(${JSON.stringify(pidFile)}, String(process.pid)); setInterval(() => {}, 1000)`)
       const fiber = await Effect.runPromise(Effect.gen(function* () {
         const service = yield* Process
-        return yield* Effect.forkDaemon(service[mode]("sh", ["-c", `${JSON.stringify(process.execPath)} ${JSON.stringify(script)} & wait`]))
+        return yield* Effect.forkDetach(service[mode]("sh", ["-c", `${JSON.stringify(process.execPath)} ${JSON.stringify(script)} & wait`]))
       }).pipe(Effect.provide(ProcessLive)))
       await waitFor(async () => { try { return (await readFile(pidFile, "utf8")).length > 0 } catch { return false } })
       const pid = Number(await readFile(pidFile, "utf8"))

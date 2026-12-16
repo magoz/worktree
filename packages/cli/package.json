@@ -1,6 +1,6 @@
 {
   "name": "@magoz/worktree",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "type": "module",
   "repository": {
     "type": "git",
@@ -15,14 +15,12 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
     "test": "bun test ./test",
-    "build": "bun build src/main.ts src/manage-main.ts --target=bun --packages external --outdir dist && chmod +x dist/main.js dist/manage-main.js"
+    "build": "rm -rf dist && bun build src/main.ts src/manage-main.ts --target=bun --external @magoz/provision --outdir dist && chmod +x dist/main.js dist/manage-main.js && cp node_modules/effect/LICENSE dist/EFFECT-LICENSE"
   },
   "dependencies": {
-    "@effect/cli": "^0.77.0",
-    "@effect/platform": "^0.97.1",
-    "@effect/platform-node": "0.108.1",
-    "effect": "^3.22.1",
-    "@magoz/provision": "0.13.0"
+    "@magoz/provision": "0.13.1",
+    "@opencode/schema": "2.5.1",
+    "effect": "4.1.0"
   },
   "description": "Create and manage provisioned Herdr worktrees; Pi default, OpenCode opt-in.",
   "bin": {
@@ -33,10 +31,38 @@
     "./commands": {
       "types": "./src/commands.d.ts",
       "default": "./src/commands.js"
-    }
+    },
+    ".": "./dist/server.js",
+    "./server": "./dist/server.js",
+    "./tui": "./dist/tui.js",
+    "./pi": "./dist/pi.js"
   },
   "engines": {
     "bun": ">=1.3.9",
     "node": ">=24"
+  },
+  "devDependencies": {
+    "@effect/platform-bun": "4.1.0",
+    "@effect/platform-node-shared": "4.1.0"
+  },
+  "keywords": [
+    "pi-package"
+  ],
+  "pi": {
+    "extensions": [
+      "./dist/pi.js"
+    ]
+  },
+  "peerDependencies": {
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-tui": {
+      "optional": true
+    },
+    "typebox": {
+      "optional": true
+    }
   }
 }

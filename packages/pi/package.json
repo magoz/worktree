@@ -1,37 +1,21 @@
 {
   "name": "@magoz/worktree-pi",
-  "version": "0.1.1",
   "type": "module",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/magoz/worktree.git",
-    "directory": "packages/pi"
-  },
-  "files": [
-    "dist"
-  ],
   "scripts": {
     "typecheck": "tsc --noEmit -p .",
     "test": "vitest run",
     "build": "bun build index.ts --target=node --packages external --outdir dist"
   },
   "dependencies": {
-    "@magoz/worktree": "0.1.1",
+    "@magoz/worktree": "workspace:*",
     "effect": "4.1.0",
     "@earendil-works/pi-tui": "1.0.0",
     "typebox": "1.3.31"
   },
   "description": "Provisioned Pi worktrees, task handoff and management",
-  "pi": {
-    "extensions": [
-      "./dist/index.js"
-    ]
-  },
-  "keywords": [
-    "pi-package"
-  ],
   "devDependencies": {
     "vitest": "5.0.0",
     "@earendil-works/pi-coding-agent": "1.0.0"
-  }
+  },
+  "private": true
 }

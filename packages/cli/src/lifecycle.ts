@@ -1,4 +1,4 @@
-import { Console, Effect, Either } from "effect"
+import { Console, Effect, Result } from "effect"
 import { type CreateOptions, type CreatedEnvironment, WorktreeError, agentDisplayName, resolveAgentKind } from "./domain"
 import {
   agentNameFor,
@@ -67,9 +67,9 @@ export const createEnvironment = (options: CreateOptions) =>
     // Submit the kickoff only after verifying the selected harness is interactive.
     // Launch and prompt are never blindly retried.
     const warnings: Array<string> = []
-    const focused = yield* Effect.either(focusWorkspace(workspaceId))
-    if (Either.isLeft(focused)) {
-      warnings.push(`destination workspace was not focused: ${focused.left.message}`)
+    const focused = yield* Effect.result(focusWorkspace(workspaceId))
+    if (Result.isFailure(focused)) {
+      warnings.push(`destination workspace was not focused: ${focused.failure.message}`)
     }
     for (const warning of warnings) yield* Console.error(`worktree: warning: ${warning}`)
 

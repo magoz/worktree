@@ -25,12 +25,8 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun scripts/release.ts check "${GITHUB_REF_NAME#v}"
       - run: bun run build
-      - name: Publish CLI before adapters
+      - name: Publish CLI and adapters together
         run: |
-          for dir in cli opencode pi; do
-            name="$(node -p "require('./packages/$dir/package.json').name")"
-            if npm view "$name@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
-              continue
-            fi
-            npm publish "./packages/$dir" --provenance --access public
-          done
+          if ! npm view "@magoz/worktree@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+            npm publish ./packages/cli --provenance --access public
+          fi

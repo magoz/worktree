@@ -28,7 +28,7 @@ export interface ProcessService {
   ) => Effect.Effect<void, ProcessError>
 }
 
-export const Process = Context.GenericTag<ProcessService>("worktree/Process")
+export const Process = Context.Service<ProcessService>("worktree/Process")
 
 const displayCommand = (command: string, args: ReadonlyArray<string>) =>
   [command, ...args].map((part) => JSON.stringify(part)).join(" ")
@@ -54,7 +54,7 @@ const terminateProcessTree = (child: ReturnType<typeof spawn>): Promise<void> =>
 }
 
 const capture: ProcessService["capture"] = (command, args, options = {}) =>
-  Effect.async<ProcessResult, ProcessError>((resume) => {
+  Effect.callback<ProcessResult, ProcessError>((resume) => {
     const child = spawn(executable(command), [...args], {
       cwd: options.cwd,
       env: options.env ?? process.env,
@@ -111,7 +111,7 @@ const capture: ProcessService["capture"] = (command, args, options = {}) =>
   })
 
 const inherit: ProcessService["inherit"] = (command, args, options = {}) =>
-  Effect.async<void, ProcessError>((resume) => {
+  Effect.callback<void, ProcessError>((resume) => {
     const child = spawn(executable(command), [...args], {
       cwd: options.cwd,
       env: options.env ?? process.env,

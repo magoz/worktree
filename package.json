@@ -10,7 +10,7 @@
     "bump": "bun scripts/release.ts bump",
     "typecheck": "tsc --strict --target esnext --module preserve --types bun --skipLibCheck --noEmit scripts/*.ts && bun run --workspaces typecheck",
     "test": "bun run --workspaces test",
-    "build": "bun run --workspaces build",
+    "build": "bun run --workspaces build && cp packages/opencode/dist/server.js packages/opencode/dist/tui.js packages/cli/dist/ && cp packages/pi/dist/index.js packages/cli/dist/pi.js",
     "verify": "bun run typecheck && bun run test && bun run build && bun run smoke",
     "smoke": "bun scripts/smoke.ts",
     "integration": "bun run build && bun scripts/smoke.ts --integration"

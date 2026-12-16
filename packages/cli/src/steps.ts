@@ -69,8 +69,8 @@ export const runProvisioning = (
     ])
   })
 
-const SetupCommand = Schema.String.pipe(
-  Schema.filter((command) => command.trim().length > 0, { message: () => "setup commands must be non-empty strings" })
+const SetupCommand = Schema.String.check(
+  Schema.makeFilter((command) => command.trim().length > 0, { expected: "setup commands must be non-empty strings" })
 )
 const Manifest = Schema.Struct({
   provision: Schema.optional(Schema.Struct({ setup: Schema.optional(Schema.Array(SetupCommand)) })),
@@ -91,7 +91,7 @@ export const readDeclaredSetup = (repo: string, base: string) =>
     const listed = yield* process.capture("git", ["-C", repo, "ls-tree", "--name-only", "--end-of-options", base, "--", "package.json"])
     if (listed.stdout.trim() !== "package.json") return []
     const manifest = yield* process.capture("git", ["-C", repo, "show", "--end-of-options", `${base}:package.json`])
-    const decoded = yield* Schema.decodeUnknown(Schema.parseJson(Manifest))(manifest.stdout).pipe(
+    const decoded = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Manifest))(manifest.stdout).pipe(
       Effect.mapError((error) => new WorktreeError({ message: `invalid package.json setup at ${base}: ${error.message}` }))
     )
     if (decoded.worktree !== undefined || decoded.provisionEnv !== undefined) {

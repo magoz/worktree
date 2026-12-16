@@ -1,7 +1,7 @@
 #!/usr/bin/env bun
 import { version } from "../package.json"
-import { Command, Options } from "@effect/cli"
-import { NodeContext, NodeRuntime } from "@effect/platform-node"
+import { CliError, CliOutput, Command, Flag } from "effect/cli"
+import { BunServices, BunRuntime } from "@effect/platform-bun"
 import { Cause, Console, Effect, Layer, Option } from "effect"
 import { checkoutEnvironment, retryProvisioning } from "./checkout"
 import { WorktreeError, checkoutFailureReport } from "./domain"
@@ -9,14 +9,14 @@ import { createEnvironment } from "./lifecycle"
 import { Process, ProcessLive } from "./process"
 
 const optionalText = (name: string, description: string) =>
-  Options.text(name).pipe(Options.withDescription(description), Options.optional)
+  Flag.String(name).pipe(Flag.withDescription(description), Flag.optional)
 
 /** --json: keep stdout for the single result; progress and child stdout go to stderr. */
 const toStderr = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
   Effect.gen(function* () {
     const service = yield* Process
     return yield* Console.consoleWith((console) => effect.pipe(
-      Console.withConsole({ ...console, log: console.error }),
+      Effect.provideService(Console.Console, { ...console, log: console.error }),
       Effect.provideService(Process, {
         ...service,
         inherit: (command, args, options) => service.inherit(command, args, {
@@ -27,39 +27,40 @@ const toStderr = <A, E, R>(effect: Effect.Effect<A, E, R>) =>
     ))
   })
 
-const repoOption = Options.text("repo").pipe(
-  Options.withDescription("source Git checkout (default: current directory)"),
-  Options.withDefault(".")
+const repoOption = Flag.String("repo").pipe(
+  Flag.withDescription("source Git checkout (default: current directory)"),
+  Flag.withDefault(".")
 )
 const baseOption = optionalText(
   "base",
   "explicit base override, used without fetching (default: freshly fetched origin HEAD)"
 )
-const jsonOption = Options.boolean("json").pipe(
-  Options.withDescription("emit a JSON success result; send progress and child output to stderr")
+const jsonOption = Flag.Boolean("json").pipe(
+  Flag.withDefault(false),
+  Flag.withDescription("emit a JSON success result; send progress and child output to stderr")
 )
-const ttlOption = Options.text("ttl").pipe(
-  Options.withDescription("sandbox database lifetime (default: 7d)"),
-  Options.withDefault("7d")
+const ttlOption = Flag.String("ttl").pipe(
+  Flag.withDescription("sandbox database lifetime (default: 7d)"),
+  Flag.withDefault("7d")
 )
-const setupOption = Options.text("setup").pipe(
-  Options.withDescription("repository setup command run after provisioning; repeatable"),
-  Options.repeated
+const setupOption = Flag.String("setup").pipe(
+  Flag.withDescription("repository setup command run after provisioning; repeatable"),
+  Flag.atLeast(0)
 )
 
 const create = Command.make(
   "create",
   {
     repo: repoOption,
-    branch: Options.text("branch").pipe(
-      Options.withDescription("new or existing local branch to check out")
+    branch: Flag.String("branch").pipe(
+      Flag.withDescription("new or existing local branch to check out")
     ),
     base: baseOption,
     path: optionalText("path", "explicit worktree checkout path"),
     label: optionalText("label", "Herdr workspace/database label (also the Pi session name)"),
-    agent: Options.choice("agent", ["pi", "opencode"] as const).pipe(
-      Options.withDescription("destination agent harness (default: pi)"),
-      Options.withDefault("pi")
+    agent: Flag.Literals("agent", ["pi", "opencode"] as const).pipe(
+      Flag.withDescription("destination agent harness (default: pi)"),
+      Flag.withDefault("pi")
     ),
     json: jsonOption,
     ttl: ttlOption,
@@ -104,14 +105,15 @@ const checkout = Command.make(
   "checkout",
   {
     repo: repoOption,
-    branch: Options.text("branch").pipe(
-      Options.withDescription("new local branch to create (an existing branch is refused)")
+    branch: Flag.String("branch").pipe(
+      Flag.withDescription("new local branch to create (an existing branch is refused)")
     ),
     base: baseOption,
     path: optionalText("path", "explicit checkout path (default: <primary-repo>-<branch-slug> sibling)"),
     label: optionalText("label", "sandbox database label (default: branch)"),
-    json: Options.boolean("json").pipe(
-      Options.withDescription("emit one JSON result on stdout (success object, or a failure report with a nonzero exit)")
+    json: Flag.Boolean("json").pipe(
+      Flag.withDefault(false),
+      Flag.withDescription("emit one JSON result on stdout (success object, or a failure report with a nonzero exit)")
     ),
     ttl: ttlOption,
     setup: setupOption
@@ -132,7 +134,7 @@ const checkout = Command.make(
           // Outside the stderr redirection: report what exists as data on stdout;
           // the human diagnostic stays on stderr.
           (json ? Console.log(JSON.stringify(checkoutFailureReport(error))) : Effect.void).pipe(
-            Effect.zipRight(Effect.fail(new WorktreeError({ message: error.message })))
+            Effect.andThen(Effect.fail(new WorktreeError({ message: error.message })))
           ))
       )
 
@@ -155,7 +157,7 @@ const checkout = Command.make(
   )
 )
 
-const retry = Command.make("retry", { repo: Options.text("repo"), ttl: ttlOption },
+const retry = Command.make("retry", { repo: Flag.String("repo"), ttl: ttlOption },
   ({ repo, ttl }) => retryProvisioning(repo, ttl)
 ).pipe(Command.withDescription("Resume provision env in a preserved OpenCode checkout, using the primary repository as source."))
 
@@ -169,24 +171,39 @@ const root = Command.make("worktree", {}, () =>
   Command.withSubcommands([create, checkout, retry])
 )
 
-const cli = Command.run(root, { name: "worktree", version })
-const MainLayer = Layer.mergeAll(NodeContext.layer, ProcessLive)
+const cli = Command.run(root, { version })
+// Keep stdout machine-readable on invalid invocations, including before --json is parsed.
+const output = CliOutput.layerPresenter({
+  present(event) {
+    if (event._tag === "Version") return Console.log(event.version)
+    if (event._tag === "InvalidInvocation") {
+      return Console.consoleWith(console => CliOutput.defaultPresenter.present(event).pipe(
+        Effect.provideService(Console.Console, { ...console, log: console.error })
+      ))
+    }
+    return CliOutput.defaultPresenter.present(event)
+  }
+})
+const MainLayer = Layer.mergeAll(BunServices.layer, ProcessLive, output)
 
-Effect.suspend(() => cli(process.argv)).pipe(
+cli.pipe(
   Effect.catchTags({
     WorktreeError: (error) => failWith(error.message),
     ProcessError: (error) => failWith(error.message)
   }),
-  // Runtime's default error logger writes to stdout, which would corrupt --json
-  // on CLI validation errors or unexpected defects. Report all failures here.
-  Effect.catchAllCause((cause) => failWith(Cause.pretty(cause))),
+  Effect.catchIf(CliError.isCliError, error =>
+    error instanceof CliError.ShowHelp && error.errors.length === 0
+      ? Effect.void
+      : Effect.sync(() => { process.exitCode = 2 })
+  ),
+  Effect.catchCause((cause) => failWith(Cause.pretty(cause))),
   Effect.provide(MainLayer),
-  NodeRuntime.runMain
+  BunRuntime.runMain
 )
 
 function failWith(message: string) {
   return Console.error(`worktree: ${message}`).pipe(
-    Effect.zipRight(
+    Effect.andThen(
       Effect.sync(() => {
         process.exitCode = 2
       })

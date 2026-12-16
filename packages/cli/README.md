@@ -1,5 +1,9 @@
 # worktree
 
+Install the CLI with `npm install -g @magoz/worktree` (Bun and Node 24+).
+For OpenCode, add `@magoz/worktree` to `plugins` in `opencode.jsonc`.
+For Pi, run `pi install npm:@magoz/worktree`. Replace the separate 0.1 adapters.
+
 `worktree` creates one Git worktree through Herdr, provisions it for local
 development, and launches a fresh agent in the new Herdr workspace. Pi remains
 the default; `--agent opencode` explicitly selects the additive OpenCode assessment.

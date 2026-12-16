@@ -114,7 +114,7 @@ export const resolveBase = (repo: string, requested?: string) =>
       })),
       Effect.ensuring(
         output(repo, ["update-ref", "-d", ref]).pipe(
-          Effect.catchAll((error) => Console.error(
+          Effect.catch((error) => Console.error(
             `worktree: warning: could not remove temporary ref ${ref}: ${error.message}`
           ))
         )

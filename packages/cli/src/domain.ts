@@ -24,7 +24,7 @@ const WorkspaceInfo = Schema.Struct({
 
 const WorktreeInfo = Schema.Struct({
   path: Schema.String,
-  branch: Schema.Union(Schema.String, Schema.Null)
+  branch: Schema.NullOr(Schema.String)
 })
 
 export const WorktreeCreatedResponse = Schema.Struct({
@@ -53,7 +53,7 @@ const AgentInfo = Schema.Struct({
   workspace_id: Schema.String,
   interactive_ready: Schema.optional(Schema.Boolean),
   launch_pending: Schema.optional(Schema.Boolean),
-  name: Schema.optional(Schema.Union(Schema.String, Schema.Null)),
+  name: Schema.optional(Schema.NullOr(Schema.String)),
   agent: Schema.optional(Schema.String),
   agent_status: Schema.optional(Schema.String)
 })
@@ -72,13 +72,13 @@ export const AgentInfoResponse = Schema.Struct({
   })
 })
 
-export const AgentKind = Schema.Literal("pi", "opencode")
+export const AgentKind = Schema.Literals(["pi", "opencode"])
 export type AgentKind = typeof AgentKind.Type
 
 export const agentDisplayName = (kind: AgentKind) => kind === "pi" ? "Pi" : "OpenCode"
 
 export const resolveAgentKind = (kind: unknown) =>
-  Schema.decodeUnknown(AgentKind)(kind === undefined ? "pi" : kind).pipe(
+  Schema.decodeUnknownEffect(AgentKind)(kind === undefined ? "pi" : kind).pipe(
     // Also validate programmatic callers before allocating any resources.
     Effect.mapError(() => new WorktreeError({ message: "agent must be pi or opencode" }))
   )

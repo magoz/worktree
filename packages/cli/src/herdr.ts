@@ -13,8 +13,8 @@ import {
 } from "./domain"
 import { Process } from "./process"
 
-const decodeJson = <A, I>(schema: Schema.Schema<A, I>, value: string, subject: string) =>
-  Schema.decodeUnknown(Schema.parseJson(schema))(value).pipe(
+const decodeJson = <A, I>(schema: Schema.Codec<A, I>, value: string, subject: string) =>
+  Schema.decodeUnknownEffect(Schema.fromJsonString(schema))(value).pipe(
     Effect.mapError(
       (error) => new WorktreeError({ message: `invalid ${subject} response from Herdr: ${error}` })
     )
@@ -167,11 +167,11 @@ export const startAgent = (
 
     const recoveredFromTimeout = yield* launch.pipe(
       Effect.as(false),
-      Effect.catchAll((startError) =>
+      Effect.catch((startError) =>
         isAgentStartTimeout(startError)
           ? verifyDetectedAgent(kind, paneId).pipe(
               Effect.as(true),
-              Effect.catchAll(() => Effect.fail(startError))
+              Effect.catch(() => Effect.fail(startError))
             )
           : Effect.fail(startError)
       )
