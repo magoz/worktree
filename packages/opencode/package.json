@@ -9,7 +9,7 @@
   "dependencies": {
     "@magoz/worktree": "workspace:*",
     "@opencode/schema": "2.5.1",
-    "effect": "4.1.0"
+    "effect": "4.2.1"
   },
   "description": "Provisioned OpenCode worktrees, task handoff and management",
   "devDependencies": {

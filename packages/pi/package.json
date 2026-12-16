@@ -8,7 +8,7 @@
   },
   "dependencies": {
     "@magoz/worktree": "workspace:*",
-    "effect": "4.1.0",
+    "effect": "4.2.1",
     "@earendil-works/pi-tui": "1.0.0",
     "typebox": "1.3.31"
   },

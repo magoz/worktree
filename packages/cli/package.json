@@ -1,6 +1,6 @@
 {
   "name": "@magoz/worktree",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "repository": {
     "type": "git",
@@ -18,9 +18,9 @@
     "build": "rm -rf dist && bun build src/main.ts src/manage-main.ts --target=bun --external @magoz/provision --outdir dist && chmod +x dist/main.js dist/manage-main.js && cp node_modules/effect/LICENSE dist/EFFECT-LICENSE"
   },
   "dependencies": {
-    "@magoz/provision": "0.13.1",
+    "@magoz/provision": "0.13.2",
     "@opencode/schema": "2.5.1",
-    "effect": "4.1.0"
+    "effect": "4.2.1"
   },
   "description": "Create and manage provisioned Herdr worktrees; Pi default, OpenCode opt-in.",
   "bin": {
@@ -42,8 +42,8 @@
     "node": ">=24"
   },
   "devDependencies": {
-    "@effect/platform-bun": "4.1.0",
-    "@effect/platform-node-shared": "4.1.0"
+    "@effect/platform-bun": "4.2.1",
+    "@effect/platform-node-shared": "4.2.1"
   },
   "keywords": [
     "pi-package"

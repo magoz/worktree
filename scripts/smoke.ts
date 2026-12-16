@@ -14,7 +14,7 @@ try {
   const peers = Object.entries(piPackage.dependencies)
     .filter(([name]) => Object.hasOwn(cli.peerDependencies, name))
     .map(([name, version]) => `${name}@${version}`)
-  await $`npm install --no-audit --no-fund --ignore-scripts --prefix ${dir} ${join(dir, file.trim())} ${peers} effect@4.2.1`
+  await $`npm install --no-audit --no-fund --ignore-scripts --prefix ${dir} ${join(dir, file.trim())} ${peers} effect@4.1.0`
   const require = createRequire(join(dir, "check.js"))
   const { executable } = require("@magoz/worktree/commands")
   const bin = join(dir, "node_modules/.bin")
