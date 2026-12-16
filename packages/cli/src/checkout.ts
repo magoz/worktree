@@ -70,7 +70,7 @@ export const checkoutEnvironment = (options: CheckoutOptions) =>
 
     const { source, primary } = yield* resolveSource(options.repo).pipe(preflight)
     yield* validateBranchName(primary, branch).pipe(preflight)
-    const { base, path: requested } = yield* resolveBranchBase(primary, {
+    const { base, path: requested } = yield* resolveBranchBase({ source, primary }, {
       branch,
       ...(options.base === undefined ? {} : { base: options.base }),
       ...(options.path === undefined ? {} : { path: resolve(options.path) })
@@ -109,5 +109,5 @@ export const checkoutEnvironment = (options: CheckoutOptions) =>
     yield* runProvisioning(source, destination, options.label ?? branch, options.ttl).pipe(preserved("provision"))
     yield* runSetupCommands(destination, options.setupCommands).pipe(preserved("setup"))
 
-    return { source, branch, base, path: destination, warnings: [] } satisfies CheckedOutEnvironment
+    return { source, branch, base: options.base ?? base, path: destination, warnings: [] } satisfies CheckedOutEnvironment
   })

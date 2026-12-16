@@ -303,7 +303,7 @@ test("explicit base creation does not fetch", async () => {
     repo: "/repo", branch: "feat/feature", base: "release/v1", ttl: "7d", setupCommands: []
   }).pipe(Effect.provide(fake.layer)))
   expect(fake.calls.some((call) => call.args.includes("fetch"))).toBe(false)
-  expect(fake.calls.find((call) => call.command === "herdr")?.args).toContain("release/v1")
+  expect(fake.calls.find((call) => call.command === "herdr")?.args).toContain("abc123")
 })
 
 test("the lifecycle provisions before setup and starts one fresh Pi", async () => {

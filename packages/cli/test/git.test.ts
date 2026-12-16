@@ -93,7 +93,7 @@ test("explicit branches, tags, commits and historical expressions remain usable 
   git(source, "remote", "set-url", "origin", join(root, "missing.git"))
   for (const base of ["topic", "historical", old, "HEAD~1", "origin/main"]) {
     const resolved = await resolve(source, base)
-    expect(resolved).toBe(base)
+    expect(resolved).toBe(old)
     expect(git(source, "rev-parse", `${resolved}^{commit}`)).toBe(old)
   }
   expectCleanRefs(source)

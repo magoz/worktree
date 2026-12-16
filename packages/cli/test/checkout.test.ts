@@ -206,6 +206,17 @@ for (const [name, setup, message] of preflightFailures) {
   })
 }
 
+test("linked source pins its own HEAD before allocating beside the primary", async () => {
+  const f = fixture()
+  const linked = join(f.root, "linked")
+  git(f.repo, "worktree", "add", "-b", "topic", linked)
+  git(linked, "commit", "--allow-empty", "-m", "linked only")
+  const result = await run(f, ["--repo", linked, "--branch", "child", "--base", "HEAD", "--json"])
+  expect(result.exitCode).toBe(0)
+  expect(git(join(f.root, "repo-child"), "rev-parse", "HEAD")).toBe(git(linked, "rev-parse", "HEAD"))
+  expect(git(f.repo, "rev-parse", "HEAD")).toBe(f.old)
+})
+
 test("explicit --base and --path are used without fetching", async () => {
   const f = fixture()
   git(f.repo, "remote", "set-url", "origin", join(f.root, "missing.git"))

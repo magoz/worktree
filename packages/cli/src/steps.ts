@@ -27,7 +27,7 @@ export type NewBranchPolicy = "default-base" | "always"
 
 /** Validate the branch, pin the base, and resolve the destination path, before allocating anything. */
 export const resolveBranchBase = (
-  primary: string,
+  { source, primary }: { readonly source: string; readonly primary: string },
   options: { readonly branch: string; readonly base?: string; readonly path?: string },
   policy: NewBranchPolicy
 ) =>
@@ -35,7 +35,9 @@ export const resolveBranchBase = (
     if (policy === "always" || options.base === undefined) {
       yield* requireNewBranch(primary, options.branch)
     }
-    const base = yield* resolveBase(primary, options.base)
+    // HEAD, its reflog and relative revisions belong to the invoking checkout.
+    // Pass only the resolved commit across the boundary to Git or Herdr.
+    const base = yield* resolveBase(options.base === undefined ? primary : source, options.base)
     const path = options.path ?? (yield* defaultWorktreePath(primary, options.branch))
     return { base, path } as const
   })

@@ -87,12 +87,11 @@ export const requireNewBranch = (repo: string, branch: string) =>
 export const resolveBase = (repo: string, requested?: string) =>
   Effect.gen(function* () {
     if (requested !== undefined) {
-      if (!(yield* refExists(repo, `${requested}^{commit}`))) {
-        return yield* Effect.fail(
-          new WorktreeError({ message: `base ref does not exist: ${requested}` })
-        )
-      }
-      return requested
+      return yield* output(repo, [
+        "rev-parse", "--verify", "--end-of-options", `${requested}^{commit}`
+      ]).pipe(Effect.mapError(() =>
+        new WorktreeError({ message: `base ref does not exist: ${requested}` })
+      ))
     }
 
     // Fetch the server's HEAD, not the potentially stale local origin/HEAD.

@@ -1,6 +1,6 @@
 {
   "name": "@magoz/worktree",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "type": "module",
   "repository": {
     "type": "git",
@@ -18,7 +18,7 @@
     "build": "rm -rf dist && bun build src/main.ts src/manage-main.ts --target=bun --external @magoz/provision --outdir dist && chmod +x dist/main.js dist/manage-main.js && cp node_modules/effect/LICENSE dist/EFFECT-LICENSE"
   },
   "dependencies": {
-    "@magoz/provision": "0.13.2",
+    "@magoz/provision": "0.13.3",
     "@opencode/schema": "2.5.1",
     "effect": "4.2.1"
   },

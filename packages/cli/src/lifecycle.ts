@@ -21,7 +21,7 @@ export const createEnvironment = (options: CreateOptions) =>
     if (herdrSource !== source) {
       yield* Console.log(`worktree: using primary checkout ${herdrSource} for Herdr (invoked from linked worktree ${source})`)
     }
-    const { base, path: destinationPath } = yield* resolveBranchBase(herdrSource, options, "default-base")
+    const { base, path: destinationPath } = yield* resolveBranchBase({ source, primary: herdrSource }, options, "default-base")
     // Validated before allocating anything; `provision env` runs it after provisioning.
     yield* readDeclaredSetup(herdrSource, base)
     const resolvedOptions = { ...options, path: destinationPath }
@@ -76,7 +76,7 @@ export const createEnvironment = (options: CreateOptions) =>
     return {
       source,
       branch: created.result.worktree.branch ?? options.branch,
-      base,
+      base: options.base ?? base,
       path: destination,
       workspaceId,
       paneId: pane.pane_id,
