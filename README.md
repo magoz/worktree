@@ -24,6 +24,12 @@ matching CLI, which resolves its pinned [provision](https://github.com/magoz/pro
 Global installations do not override these binaries. Configure provision credentials
 as needed by the target repository.
 
+After a provisioning failure, fix the reported cause and run `worktree retry --repo
+<preserved-checkout>`. This reruns `provision env` (including repository setup)
+using the primary checkout as source, without creating a branch or starting a
+session. It requires the original marked branch. It does not replay custom `--setup`
+commands.
+
 ## Development
 
 ```sh
@@ -41,7 +47,8 @@ OpenCode. The process boundary carries JSON, never Effect objects.
 
 ## Releases
 
-Run `bun run bump 0.1.1` with the next version, commit the manifests and lockfile,
-then push the matching `v0.1.1` tag. The release workflow checks all versions and
+Dependabot checks daily for new Provision releases and proposes pin updates.
+Run `bun run bump 0.1.2` with the next version, commit the manifests and lockfile,
+then push the matching `v0.1.2` tag. The release workflow checks all versions and
 the latest provision pin before publishing CLI first, then adapters. Configure npm
 trusted publishing for `magoz/worktree`, workflow `release.yml`, on each package.

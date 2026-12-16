@@ -8,7 +8,7 @@ import { Data, Deferred, Duration, Effect, Option } from "effect"
 
 export class ProcessError extends Data.TaggedError("ProcessError")<{ readonly message: string }> {}
 
-export type Capture = "none" | "stdout" | "both"
+export type Capture = "none" | "stdout" | "both" | "stdout-and-tail"
 
 export interface ProcessOptions {
   readonly cwd: string
@@ -48,12 +48,17 @@ export const runProcess = (command: string, args: readonly string[], options: Pr
           cwd: options.cwd,
           env: options.env,
           detached: true,
-          stdio: ["ignore", capture === "none" ? "ignore" : "pipe", capture === "both" ? "pipe" : "ignore"],
+          stdio: ["ignore", capture === "none" ? "ignore" : "pipe", capture === "both" || capture === "stdout-and-tail" ? "pipe" : "ignore"],
         }),
       ),
       (child) =>
         Effect.gen(function* () {
           const collect = (channel: "stdout" | "stderr") => (data: Buffer) => {
+            // Verbose installs must not exhaust the JSON result budget.
+            if (channel === "stderr" && capture === "stdout-and-tail") {
+              stderr = (stderr + data.toString()).slice(-8192)
+              return
+            }
             bytes += data.length
             if (bytes > maxBytes) {
               Deferred.doneUnsafe(exited, Effect.fail(new ProcessError({ message: "Process output exceeded limit" })))

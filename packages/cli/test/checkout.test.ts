@@ -63,8 +63,8 @@ const publish = (f: Fixture, files: Record<string, string>) => {
 
 const declaring = (setup: unknown) => JSON.stringify({ name: "app", provision: { setup } })
 
-const run = async (f: Fixture, args: string[], env: Record<string, string> = {}) => {
-  const child = Bun.spawn([process.execPath, "--preload", resolve(import.meta.dir, "fake-commands.ts"), resolve(import.meta.dir, "../src/main.ts"), "checkout", ...args], {
+const run = async (f: Fixture, args: string[], env: Record<string, string> = {}, command = "checkout") => {
+  const child = Bun.spawn([process.execPath, "--preload", resolve(import.meta.dir, "fake-commands.ts"), resolve(import.meta.dir, "../src/main.ts"), command, ...args], {
     cwd: f.root,
     env: { ...process.env, PATH: `${f.bin}:${process.env.PATH}`, SHELL: "/bin/sh", NO_COLOR: "1", ...env },
     stdout: "pipe", stderr: "pipe"
@@ -135,6 +135,21 @@ for (const stage of ["provision", "setup"] as const) {
     expect(readMarker(git(path, "rev-parse", "--absolute-git-dir"))?.branch).toBe("feat/broken")
   })
 }
+
+test("retry resumes a preserved checkout and refuses the primary or a changed branch", async () => {
+  const f = fixture()
+  const path = join(f.root, "repo-feat-x")
+  const retry = (repo: string) => run(f, ["--repo", repo], {}, "retry")
+  expect((await run(f, ["--repo", f.repo, "--branch", "feat/x"], { FAKE_PROVISION_FAIL: "1" })).exitCode).toBe(2)
+  writeFileSync(join(path, "notes"), "keep")
+  expect((await retry(f.repo)).exitCode).toBe(2)
+  const resumed = await retry(path)
+  expect(resumed.exitCode).toBe(0)
+  expect(resumed.provisions).toEqual(Array(2).fill(provisioned(f, path, "feat/x")))
+  expect(readFileSync(join(path, "notes"), "utf8")).toBe("keep")
+  git(path, "switch", "-c", "different")
+  expect((await retry(path)).exitCode).toBe(2)
+})
 
 test("setup commands run in order in the new checkout through the login shell", async () => {
   const f = fixture()

@@ -12,7 +12,7 @@
     },
     "packages/cli": {
       "name": "@magoz/worktree",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "bin": {
         "worktree": "dist/main.js",
         "worktree-manage": "dist/manage-main.js",
@@ -21,15 +21,15 @@
         "@effect/cli": "^0.77.0",
         "@effect/platform": "^0.97.1",
         "@effect/platform-node": "0.108.1",
-        "@magoz/provision": "0.12.0",
+        "@magoz/provision": "0.13.0",
         "effect": "^3.22.1",
       },
     },
     "packages/opencode": {
       "name": "@magoz/worktree-opencode",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
-        "@magoz/worktree": "0.1.0",
+        "@magoz/worktree": "0.1.1",
         "@opencode/schema": "2.5.1",
         "effect": "4.1.0",
       },
@@ -41,10 +41,10 @@
     },
     "packages/pi": {
       "name": "@magoz/worktree-pi",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "dependencies": {
         "@earendil-works/pi-tui": "1.0.0",
-        "@magoz/worktree": "0.1.0",
+        "@magoz/worktree": "0.1.1",
         "effect": "4.1.0",
         "typebox": "1.3.31",
       },
@@ -177,7 +177,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@magoz/provision": ["@magoz/provision@0.12.0", "", { "dependencies": { "@1password/sdk": "0.6.0", "@effect/platform-node": "4.0.3", "@effect/platform-node-shared": "4.0.3", "effect": "4.0.3" }, "bin": { "provision": "dist/cli.js" } }, "sha512-Nr47f+dtO6Bsh3JVSdxsC/mzjkLwctsQ441K3Cu5fu1vVIaQZUMZwoeqpflyshLs9mZXYVHOLNUc1KfuvQcJzQ=="],
+    "@magoz/provision": ["@magoz/provision@0.13.0", "", { "dependencies": { "@1password/sdk": "0.6.0", "@effect/platform-node": "4.0.3", "@effect/platform-node-shared": "4.0.3", "effect": "4.0.3" }, "bin": { "provision": "dist/cli.js" } }, "sha512-IdEZ3jxb/kWST+aM+gdhDo/nyvNa6HqaAy7CpeDPA62RUmHrzIvv0yb1/4CUXZtR/lYo5XWg1/GddGn4/aMShg=="],
 
     "@magoz/worktree": ["@magoz/worktree@workspace:packages/cli"],
 

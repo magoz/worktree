@@ -3,7 +3,7 @@ import { version } from "../package.json"
 import { Command, Options } from "@effect/cli"
 import { NodeContext, NodeRuntime } from "@effect/platform-node"
 import { Cause, Console, Effect, Layer, Option } from "effect"
-import { checkoutEnvironment } from "./checkout"
+import { checkoutEnvironment, retryProvisioning } from "./checkout"
 import { WorktreeError, checkoutFailureReport } from "./domain"
 import { createEnvironment } from "./lifecycle"
 import { Process, ProcessLive } from "./process"
@@ -155,6 +155,10 @@ const checkout = Command.make(
   )
 )
 
+const retry = Command.make("retry", { repo: Options.text("repo"), ttl: ttlOption },
+  ({ repo, ttl }) => retryProvisioning(repo, ttl)
+).pipe(Command.withDescription("Resume provision env in a preserved OpenCode checkout, using the primary repository as source."))
+
 const root = Command.make("worktree", {}, () =>
   Console.log("worktree: run with --help to see available commands")
 ).pipe(
@@ -162,7 +166,7 @@ const root = Command.make("worktree", {}, () =>
     "Create a provisioned Herdr Git worktree and launch Pi (default) or OpenCode.\n\n" +
       "Documentation: https://github.com/magoz/worktree"
   ),
-  Command.withSubcommands([create, checkout])
+  Command.withSubcommands([create, checkout, retry])
 )
 
 const cli = Command.run(root, { name: "worktree", version })

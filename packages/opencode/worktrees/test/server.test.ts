@@ -29,7 +29,7 @@ if (name === 'worktree') {
   else if (mode === 'ok') out({ source: args[args.indexOf('--repo') + 1], branch, base: 'abc123', path: process.env.FAKE_PATH, warnings: ['skipped Vercel'] });
   else if (mode === 'mismatch') out({ source: '/repo', branch: 'feat/other', base: 'abc', path: process.env.FAKE_PATH, warnings: [] });
   else if (mode === 'extra') out({ source: '/repo', branch, base: 'abc', path: process.env.FAKE_PATH, warnings: [], secret: 'x' });
-  else if (mode === 'preserved') { out({ status: 'failed', stage: 'provision', branch, path: process.env.FAKE_PATH, checkout: 'preserved' }); process.exit(2); }
+  else if (mode === 'preserved') { process.stderr.write('provision env: invalid package.json "provision": SECRET\\n'); out({ status: 'failed', stage: 'provision', branch, path: process.env.FAKE_PATH, checkout: 'preserved' }); process.exit(2); }
   else if (mode === 'preflight') { out({ status: 'failed', stage: 'preflight', branch, checkout: 'none' }); process.exit(2); }
   else process.exit(2);
 } else {
@@ -110,7 +110,7 @@ describe('dotfiles worktree strategy', { concurrency: true }, () => {
   });
 
   const failures: ReadonlyArray<readonly [string, RegExp]> = [
-    ['preserved', /provision failed; preserved checkout .*repo-feat-x on branch feat\/x/],
+    ['preserved', /provision failed; preserved checkout .*repo-feat-x on branch feat\/x.*Invalid package.json provision config.*worktree retry --repo/],
     ['preflight', /refused feat\/x before allocating anything/],
     ['crash', /failed without a report for feat\/x/],
     ['mismatch', /invalid result for feat\/x/],

@@ -9,7 +9,7 @@ import {
   type ProcessError,
   WorktreeError
 } from "./domain"
-import { markerPath, writeMarker } from "./marker"
+import { markerPath, readMarker, writeMarker } from "./marker"
 import { Process } from "./process"
 import { readDeclaredSetup, resolveBranchBase, resolveSource, runProvisioning, runSetupCommands } from "./steps"
 
@@ -24,6 +24,18 @@ const gitOutput = (cwd: string, args: ReadonlyArray<string>) =>
   Effect.gen(function* () {
     const process = yield* Process
     return (yield* process.capture("git", ["-C", cwd, ...args])).stdout.trim()
+  })
+
+/** Explicit retry only: never turn an occupied destination into a successful create. */
+export const retryProvisioning = (repo: string, ttl: string) =>
+  Effect.gen(function* () {
+    const { source, primary } = yield* resolveSource(repo)
+    const gitDir = yield* gitOutput(source, ["rev-parse", "--absolute-git-dir"])
+    const branch = yield* gitOutput(source, ["branch", "--show-current"])
+    if (source === primary || !branch || readMarker(gitDir)?.branch !== branch) {
+      return yield* Effect.fail(new WorktreeError({ message: "expected a marked linked checkout on its original branch" }))
+    }
+    yield* runProvisioning(primary, source, branch, ttl)
   })
 
 /** Reject names git would refuse or rewrite (e.g. `@{-1}`), before fetching anything. */

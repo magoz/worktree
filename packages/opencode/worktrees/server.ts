@@ -68,7 +68,17 @@ const parsePlan = json(Plan)
 const parseReceipt = json(Receipt)
 const parseMarker = json(Marker)
 
-function checkoutFailure(stdout: string, branch: string): string {
+// Match known failures only. Raw child output can contain credentials.
+function provisionReason(stderr: string): string {
+  if (/^provision env: invalid package\.json "provision":/m.test(stderr)) return "Invalid package.json provision config; check the pinned Provision version. "
+  if (/^provision env: no supported lockfile found/m.test(stderr)) return "Missing supported dependency lockfile. "
+  if (/ERR_MODULE_NOT_FOUND|Cannot find module .*effect\/dist\//.test(stderr)) return "Missing runtime module; check installed dependencies. "
+  if (/^provision env: setup:/m.test(stderr)) return "Repository setup failed. "
+  if (/ERR_PNPM_|^npm (error|ERR!)/m.test(stderr)) return "Dependency installation failed. "
+  return ""
+}
+
+function checkoutFailure(stdout: string, branch: string, stderr: string): string {
   const report = Option.getOrUndefined(parseFailure(stdout))
   if (!report || report.branch !== branch) {
     return `worktree checkout failed without a report for ${branch}; inspect for a partial checkout before retrying`
@@ -80,7 +90,11 @@ function checkoutFailure(stdout: string, branch: string): string {
   if (report.stage === "create" && report.checkout === "unknown") {
     return `git worktree add failed for ${branch}; inspect ${report.path} and the branch before retrying`
   }
-  if ((report.stage === "provision" || report.stage === "setup") && report.checkout === "preserved") {
+  if (report.stage === "provision" && report.checkout === "preserved") {
+    const quoted = report.path.replaceAll("'", "'\\''")
+    return `provision failed; preserved checkout ${report.path} on branch ${branch}. ${provisionReason(stderr)}Retry: worktree retry --repo '${quoted}'`
+  }
+  if (report.stage === "setup" && report.checkout === "preserved") {
     return `${report.stage} failed; preserved checkout ${report.path} on branch ${branch}. Inspect it; retire it with worktree-manage plan-checkout/retire-checkout`
   }
   return `worktree checkout failed for ${branch}; inspect for a partial checkout before retrying`
@@ -170,8 +184,8 @@ export function createStrategy(env: NodeJS.ProcessEnv = process.env, resolve = (
       const args = ["checkout", "--json", "--repo", input.sourceDirectory, "--branch", branch]
       // OpenCode's `branch` is a starting ref, i.e. the CLI's explicit --base (no fetch).
       if (input.branch !== undefined) args.push("--base", input.branch.trim())
-      const result = yield* exec("worktree", args, { cwd: input.sourceDirectory, timeout: CREATE_TIMEOUT })
-      if (result.code !== 0) return yield* fail(checkoutFailure(result.stdout, branch))
+      const result = yield* exec("worktree", args, { cwd: input.sourceDirectory, timeout: CREATE_TIMEOUT, capture: "stdout-and-tail" })
+      if (result.code !== 0) return yield* fail(checkoutFailure(result.stdout, branch, result.stderr))
       const created = Option.getOrUndefined(parseCheckout(result.stdout))
       if (!created || created.branch !== branch) {
         return yield* fail(`worktree checkout returned an invalid result for ${branch}; inspect for a checkout before retrying`)

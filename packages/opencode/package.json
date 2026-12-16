@@ -1,6 +1,6 @@
 {
   "name": "@magoz/worktree-opencode",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "repository": {
     "type": "git",
@@ -16,7 +16,7 @@
     "build": "bun build server.ts tui.js --target=node --packages external --outdir dist"
   },
   "dependencies": {
-    "@magoz/worktree": "0.1.0",
+    "@magoz/worktree": "0.1.1",
     "@opencode/schema": "2.5.1",
     "effect": "4.1.0"
   },
