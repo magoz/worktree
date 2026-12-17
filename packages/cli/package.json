@@ -1,6 +1,6 @@
 {
   "name": "@magoz/worktree",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "type": "module",
   "repository": {
     "type": "git",
@@ -19,7 +19,7 @@
   },
   "dependencies": {
     "@magoz/provision": "0.13.3",
-    "@opencode/schema": "2.5.1",
+    "@opencode/schema": "2.6.1",
     "effect": "4.2.1"
   },
   "description": "Create and manage provisioned Herdr worktrees; Pi default, OpenCode opt-in.",
