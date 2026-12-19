@@ -18,7 +18,7 @@ npm install -g @magoz/worktree
 worktree checkout --repo "$PWD" --branch feat/reporting --json
 ```
 
-Add `@magoz/worktree` to `plugins` in `opencode.jsonc` (OpenCode 2.6.1).
+Add `@magoz/worktree` to `plugins` in `opencode.jsonc` (OpenCode 2.6.4).
 For Pi use `pi install npm:@magoz/worktree`. When upgrading from 0.1, replace
 `@magoz/worktree-opencode` and `@magoz/worktree-pi` rather than loading both.
 Each adapter resolves its own
@@ -37,7 +37,7 @@ commands.
 ```sh
 bun install --frozen-lockfile
 bun run verify
-bun run integration     # also requires OpenCode 2.6.1
+bun run integration     # also requires OpenCode 2.6.4
 ```
 
 `verify` typechecks, tests, builds and installs the single npm tarball in
